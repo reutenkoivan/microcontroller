@@ -46,7 +46,8 @@ export IDF_PYTHON_CHECK_CONSTRAINTS=no
 git clone --depth 1 --branch v5.4.2 --recurse-submodules --shallow-submodules \
   https://github.com/espressif/esp-idf.git "$WORK/esp-idf" &&
 cd "$WORK/esp-idf" &&
-PIP_CONSTRAINT="$PILOT/host-requirements.txt" ./install.sh esp32c3 &&
+cp "$PILOT/host-requirements.txt" . &&
+PIP_CONSTRAINT=host-requirements.txt ./install.sh esp32c3 &&
 source export.sh &&
 diff -u "$PILOT/host-requirements.txt" <(python -m pip freeze --all) &&
 python -m pip check

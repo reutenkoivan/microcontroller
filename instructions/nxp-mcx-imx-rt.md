@@ -24,31 +24,40 @@
 
 ## Відтворюване середовище розробки
 
+### Інструменти й workspace MCUXpresso
+
+Для Ubuntu 22.04 x86-64 встанови Git, `python3-venv`, `ca-certificates`, Arm GNU Toolchain `14.2.Rel1` (`arm-none-eabi`) та LinkServer `26.09`. Додай каталог із `LinkServer` до `PATH` і виконай `export ARMGCC_DIR="/абсолютний/шлях/до/arm-gnu-toolchain"`, підставивши каталог установленого компілятора, у якому є `bin`. Отримай workspace MCUXpresso SDK `25.12.00`. [Встановлення інструментів SDK](https://mcuxpresso.nxp.com/mcuxsdk/25.12.00/html/gsd/installation.html), [LinkServer 26.09](https://mcuxpresso.nxp.com/linkserver/26.09/), [Маніфест v25.12.00](https://github.com/nxp-mcuxpresso/mcuxsdk-manifests/blob/v25.12.00/west.yml)
+
+```bash
+python3 -m venv .mcux-tools &&
+source .mcux-tools/bin/activate &&
+python -m pip install west==1.5.0 &&
+west init -m https://github.com/nxp-mcuxpresso/mcuxsdk-manifests.git --mr v25.12.00 mcux-workspace &&
+cd mcux-workspace &&
+west update &&
+cd mcuxsdk
+```
+
+Команди лишають активним `.mcux-tools`. У новому сеансі Bash активуй це середовище, повтори `export ARMGCC_DIR` із тим самим шляхом і перевір, що `LinkServer` є в `PATH`.
+
 ### Сетап через MCUXpresso SDK
 
 **C із MCUXpresso SDK.**
 
-1. Для Ubuntu 22.04 x86-64 встанови Git, `python3-venv`, `ca-certificates`, curl, unzip, Arm GNU Toolchain `14.2.Rel1` (`arm-none-eabi`) та LinkServer `26.09`. Додай каталог із `LinkServer` до `PATH` і виконай `export ARMGCC_DIR="/абсолютний/шлях/до/arm-gnu-toolchain"`, підставивши каталог установленого компілятора, у якому є `bin`. Нижче встановлюються CMake `3.31.6`, Ninja `1.12.1`, west `1.5.0` і Python-залежності з checkout MCUXpresso SDK `25.12.00`. [Встановлення інструментів SDK](https://mcuxpresso.nxp.com/mcuxsdk/25.12.00/html/gsd/installation.html), [CMake 3.31.6](https://pypi.org/project/cmake/3.31.6/), [Ninja 1.12.1](https://github.com/ninja-build/ninja/releases/tag/v1.12.1), [LinkServer 26.09](https://mcuxpresso.nxp.com/linkserver/26.09/)
+1. Після [підготовки workspace](#інструменти-й-workspace-mcuxpresso) встанови curl та unzip. У `mcux-workspace/mcuxsdk` встанови CMake `3.31.6`, Ninja `1.12.1` і Python-залежності з checkout SDK. [CMake 3.31.6](https://pypi.org/project/cmake/3.31.6/), [Ninja 1.12.1](https://github.com/ninja-build/ninja/releases/tag/v1.12.1), [Python-залежності MCUXpresso SDK](https://github.com/nxp-mcuxpresso/mcuxsdk-core/blob/4e24c99227fc2b6995ada9ea2ebcbfd4857b9f6c/scripts/requirements-base.txt)
 
    ```bash
-   python3 -m venv .mcux-tools &&
-   source .mcux-tools/bin/activate &&
-   python -m pip install west==1.5.0 cmake==3.31.6 &&
+   python -m pip install cmake==3.31.6 &&
    curl -fsSLo "$VIRTUAL_ENV/ninja-linux.zip" \
      https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-linux.zip &&
    printf '%s  %s\n' 6f98805688d19672bd699fbbfa2c2cf0fc054ac3df1f0e6a47664d963d530255 \
      "$VIRTUAL_ENV/ninja-linux.zip" | sha256sum -c &&
    unzip -o "$VIRTUAL_ENV/ninja-linux.zip" -d "$VIRTUAL_ENV/bin" &&
    test "$(ninja --version)" = 1.12.1 &&
-   west init -m https://github.com/nxp-mcuxpresso/mcuxsdk-manifests.git --mr v25.12.00 mcux-workspace &&
-   cd mcux-workspace &&
-   west update &&
-   cd mcuxsdk &&
    python -m pip install -r scripts/requirements-base.txt &&
    python -m pip check
    ```
 
-   Команди лишають активним `.mcux-tools`. Для збірки в новому сеансі Bash активуй це середовище, повтори `export ARMGCC_DIR` із тим самим шляхом і перевір, що `LinkServer` є в `PATH`. [Маніфест v25.12.00](https://github.com/nxp-mcuxpresso/mcuxsdk-manifests/blob/v25.12.00/west.yml), [Python-залежності MCUXpresso SDK](https://github.com/nxp-mcuxpresso/mcuxsdk-core/blob/4e24c99227fc2b6995ada9ea2ebcbfd4857b9f6c/scripts/requirements-base.txt)
 2. Із `mcux-workspace/mcuxsdk` виконай `west list_project -p examples/demo_apps/hello_world`, потім вибери один із двох блоків нижче. На EVKB [підготуй плату до завантаження з QSPI](#підключення-mimxrt1060-evkb). Конфігурація `flexspi_nor_sdram_debug` використовує виконання із зовнішньої Flash і SDRAM. `-p always` перебудовує типовий каталог збірки, тому в CI використовуй незалежні робочі каталоги для двох плат. [MCUXpresso CLI 25.12.00](https://mcuxpresso.nxp.com/mcuxsdk/25.12.00/html/gsd/cli.html), [Конфігурації `hello_world` з SDK 25.12.00](https://github.com/nxp-mcuxpresso/mcuxsdk-examples/blob/8bbe2c59cf419ea0222fd5309756a07483267c80/demo_apps/hello_world/example.yml)
 
    ```sh
@@ -69,7 +78,7 @@
 
 **C bare metal для FRDM-MCXN947 та MIMXRT1060-EVKB.**
 
-1. Використовуй Arm GNU Toolchain 14.2.Rel1 і пристроєві файли з workspace SDK 25.12.00. Додай каталог `bin` цього компілятора до `PATH` і звір версію через `arm-none-eabi-gcc --version`. У своєму каталозі створи `main.c` з тестом запуску нижче. Обидва мінімальні образи використовують внутрішню RAM та тактування після Boot ROM і reset. Вони пропускають `SystemInit`, а startup очищає `.bss` і передає керування `main`. Для продукту перевір вимоги до `SystemInit` і захисту окремо.
+1. [Підготуй Arm GNU Toolchain 14.2.Rel1 і workspace MCUXpresso SDK 25.12.00](#інструменти-й-workspace-mcuxpresso). Додай компілятор до `PATH` через `export PATH="$ARMGCC_DIR/bin:$PATH"` і звір версію через `arm-none-eabi-gcc --version`. У своєму каталозі створи `main.c` з тестом запуску нижче. Обидва мінімальні образи використовують внутрішню RAM та тактування після Boot ROM і reset. Вони пропускають `SystemInit`, а startup очищає `.bss` і передає керування `main`. Для продукту перевір вимоги до `SystemInit` і захисту окремо.
 
    ```c
    volatile unsigned int startup_marker;
