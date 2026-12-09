@@ -22,6 +22,8 @@
 
 ### Сетап через MCUXpresso SDK
 
+**C із MCUXpresso SDK.**
+
 1. Для Ubuntu 24.04 x86-64 бери MCUXpresso SDK `25.12.00` і Arm GNU Toolchain `14.2.Rel1` (`arm-none-eabi`). Встанови CMake, Ninja, LinkServer і Python-залежності за інструкцією цього випуску. Створи workspace через `west init -m https://github.com/nxp-mcuxpresso/mcuxsdk-manifests.git --mr v25.12.00 mcux-workspace` і виконай `west update` у `mcux-workspace`. Для збірки перейди в `mcux-workspace/mcuxsdk` та експортуй `ARMGCC_DIR` на каталог Arm GNU Toolchain. [Manifest v25.12.00](https://github.com/nxp-mcuxpresso/mcuxsdk-manifests/blob/v25.12.00/west.yml), [Документація 25.12.00](https://mcuxpresso.nxp.com/mcuxsdk/25.12.00/html/gsd/cli.html)
 2. Із `mcux-workspace/mcuxsdk` виконай `west list_project -p examples/demo_apps/hello_world`, потім вибери один із двох блоків нижче. На EVKB конфігурація `flexspi_nor_sdram_debug` використовує виконання із зовнішньої Flash і SDRAM. `-p always` перебудовує типовий каталог збірки, тому в CI використовуй незалежні робочі каталоги для двох плат. [MCUXpresso CLI 25.12.00](https://mcuxpresso.nxp.com/mcuxsdk/25.12.00/html/gsd/cli.html), [Конфігурації `hello_world` з SDK 25.12.00](https://github.com/nxp-mcuxpresso/mcuxsdk-examples/blob/8bbe2c59cf419ea0222fd5309756a07483267c80/demo_apps/hello_world/example.yml)
 
@@ -41,6 +43,8 @@
 
 ### Сетап без фреймворку
 
+**C bare metal для FRDM-MCXN947 та MIMXRT1060-EVKB.**
+
 1. Використовуй Arm GNU Toolchain 14.2.Rel1 і пристроєві файли з workspace SDK 25.12.00. У своєму каталозі створи `main.c` з тестом запуску нижче. Обидва мінімальні образи використовують внутрішню RAM та тактування після Boot ROM і reset. Вони пропускають `SystemInit`, а startup очищає `.bss` і передає керування `main`. Для продукту перевір вимоги до `SystemInit` і захисту окремо.
 
    ```c
@@ -53,38 +57,50 @@
    }
    ```
 
-2. **MCXN947.** Задай `MCX_DEVICE` як шлях до `devices/MCX/MCXN/MCXN947` у checkout SDK. Для виділеної плати в режимі незахищеного старту з внутрішньої Flash перевір джерело завантаження за документацією CMPA. У карті образу вектори мають починатися за `0x00000000`. [Пристроєві файли MCXN947](https://github.com/nxp-mcuxpresso/mcux-devices-mcx/tree/143c345eaa07b259ab93b06243fc5b64ab09552b/MCXN/MCXN947/gcc), [Завантаження MCX N Series](https://mcuxpresso.nxp.com/secure/26.09/06_processor_specific_workflow.html)
+#### C bare metal на FRDM-MCXN947
 
-   ```sh
-   arm-none-eabi-gcc -mcpu=cortex-m33 -mthumb -mfloat-abi=soft -Os -g -ffreestanding \
-     -D__START=main -D__STARTUP_CLEAR_BSS -D__NO_SYSTEM_INIT -nostdlib \
-     -T "${MCX_DEVICE:?}/gcc/MCXN947_cm33_core0_flash.ld" \
-     -Wl,-Map=mcxn947-register.map -o mcxn947-register.elf \
-     "$MCX_DEVICE/gcc/startup_MCXN947_cm33_core0.S" main.c
-   ```
+Підготуй [інструменти й тестовий `main.c`](#сетап-без-фреймворку). Задай `MCX_DEVICE` як шлях до `devices/MCX/MCXN/MCXN947` у checkout SDK. Для виділеної плати в режимі незахищеного старту з внутрішньої Flash перевір джерело завантаження за документацією CMPA. У карті образу вектори мають починатися за `0x00000000`. [Пристроєві файли MCXN947](https://github.com/nxp-mcuxpresso/mcux-devices-mcx/tree/143c345eaa07b259ab93b06243fc5b64ab09552b/MCXN/MCXN947/gcc), [Завантаження MCX N Series](https://mcuxpresso.nxp.com/secure/26.09/06_processor_specific_workflow.html)
 
-3. **RT1062.** Для QSPI NOR на EVKB використовуй Flash Configuration Block цієї плати та пристроєвий заголовок, який формує Image Vector Table (IVT) і Boot Data. Задай `RT_SERIES` як шлях до `devices/RT/RT1060`, `RT_XIP` — до `devices/RT/RT1050/MIMXRT1052/xip`, `EVKB_XIP` — до `examples/_boards/evkbmimxrt1060/xip`, `SDK_COMMON` — до `drivers/common`, `CMSIS_CORE_INCLUDE` — до `CMSIS/Core/Include` в `arch/arm/CMSIS`. У карті перевір базу XIP-образу `0x60000000` та IVT за `0x60001000`. У цьому тесті використовується внутрішня RAM, тому Device Configuration Data для зовнішньої SDRAM не потрібні. [Linker script RT1062](https://github.com/nxp-mcuxpresso/mcux-devices-rt/blob/29b3e73812f8f2a194e7d4a7a370f645a0cd5484/RT1060/MIMXRT1062/gcc/MIMXRT1062xxxxx_flexspi_nor.ld), [FCB для EVKB](https://github.com/nxp-mcuxpresso/mcuxsdk-examples/blob/8bbe2c59cf419ea0222fd5309756a07483267c80/_boards/evkbmimxrt1060/xip/evkbmimxrt1060_flexspi_nor_config.c), [Заголовок XIP](https://mcuxpresso.nxp.com/mcuxsdk/25.12.00/html/boards/RT/evkbmimxrt1060/gettingStarted/topics/how_to_add_or_remove_boot_header_for_xip_targets.html)
+```sh
+arm-none-eabi-gcc -mcpu=cortex-m33 -mthumb -mfloat-abi=soft -Os -g -ffreestanding \
+  -D__START=main -D__STARTUP_CLEAR_BSS -D__NO_SYSTEM_INIT -nostdlib \
+  -T "${MCX_DEVICE:?}/gcc/MCXN947_cm33_core0_flash.ld" \
+  -Wl,-Map=mcxn947-register.map -o mcxn947-register.elf \
+  "$MCX_DEVICE/gcc/startup_MCXN947_cm33_core0.S" main.c
+```
 
-   ```sh
-   RT_DEVICE="${RT_SERIES:?}/MIMXRT1062" &&
-   arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -mfloat-abi=soft -Os -g -ffreestanding \
-     -D__START=main -D__STARTUP_CLEAR_BSS -D__NO_SYSTEM_INIT -DXIP_BOOT_HEADER_ENABLE=1 \
-     -DCPU_MIMXRT1062DVL6B -DBOARD_FLASH_SIZE=0x800000U -nostdlib \
-     -I"$RT_DEVICE" -I"$RT_DEVICE/drivers" -I"$RT_SERIES/periph" \
-     -I"${SDK_COMMON:?}" -I"${CMSIS_CORE_INCLUDE:?}" \
-     -T "$RT_DEVICE/gcc/MIMXRT1062xxxxx_flexspi_nor.ld" \
-     -Wl,-Map=rt1062-register.map -o rt1062-register.elf \
-     "$RT_DEVICE/gcc/startup_MIMXRT1062.S" "${RT_XIP:?}/fsl_flexspi_nor_boot.c" \
-     "${EVKB_XIP:?}/evkbmimxrt1060_flexspi_nor_config.c" main.c
-   ```
+[Запис і діагностика](#запис-і-діагностика-c-bare-metal).
 
-4. Після успішної збірки задай `FIRMWARE_ELF` для свіжого ELF вибраної плати. У LinkFlash вибери програматор і точний пристрій. Перевір, що в конфігурації пристрою до діапазону образу прив’язаний Flash driver для потрібної пам’яті. Значення `$DEVICE` і `$PROBE_SN` візьми з перегляду команд LinkFlash. Після запису вимкни й увімкни плату. Під’єднай GDB до запущеної цілі з режимом attach без запису та reset. Значення `startup_marker` має бути `0x4E585031`. [LinkFlash](https://mcuxpresso.nxp.com/linkserver/26.09/LinkFlash.html), [LinkServer Flash drivers і CLI](https://mcuxpresso.nxp.com/linkserver/latest/FlashDrivers.html)
+#### C bare metal на MIMXRT1060-EVKB
 
-   ```sh
-   LinkServer flash --probe "${PROBE_SN:?Вкажи серійний номер програматора}" \
-     "${DEVICE:?Вкажи модель із LinkFlash}" load "${FIRMWARE_ELF:?Вкажи ELF поточної збірки}" &&
-   LinkServer flash --probe "$PROBE_SN" "$DEVICE" verify "$FIRMWARE_ELF"
-   ```
+Підготуй [інструменти й тестовий `main.c`](#сетап-без-фреймворку). Для QSPI NOR на EVKB використовуй Flash Configuration Block цієї плати та пристроєвий заголовок, який формує Image Vector Table (IVT) і Boot Data. Задай `RT_SERIES` як шлях до `devices/RT/RT1060`, `RT_XIP` — до `devices/RT/RT1050/MIMXRT1052/xip`, `EVKB_XIP` — до `examples/_boards/evkbmimxrt1060/xip`, `SDK_COMMON` — до `drivers/common`, `CMSIS_CORE_INCLUDE` — до `CMSIS/Core/Include` в `arch/arm/CMSIS`. У карті перевір базу XIP-образу `0x60000000` та IVT за `0x60001000`. У цьому тесті використовується внутрішня RAM, тому Device Configuration Data для зовнішньої SDRAM не потрібні. [Linker script RT1062](https://github.com/nxp-mcuxpresso/mcux-devices-rt/blob/29b3e73812f8f2a194e7d4a7a370f645a0cd5484/RT1060/MIMXRT1062/gcc/MIMXRT1062xxxxx_flexspi_nor.ld), [FCB для EVKB](https://github.com/nxp-mcuxpresso/mcuxsdk-examples/blob/8bbe2c59cf419ea0222fd5309756a07483267c80/_boards/evkbmimxrt1060/xip/evkbmimxrt1060_flexspi_nor_config.c), [Заголовок XIP](https://mcuxpresso.nxp.com/mcuxsdk/25.12.00/html/boards/RT/evkbmimxrt1060/gettingStarted/topics/how_to_add_or_remove_boot_header_for_xip_targets.html)
+
+```sh
+RT_DEVICE="${RT_SERIES:?}/MIMXRT1062" &&
+arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -mfloat-abi=soft -Os -g -ffreestanding \
+  -D__START=main -D__STARTUP_CLEAR_BSS -D__NO_SYSTEM_INIT -DXIP_BOOT_HEADER_ENABLE=1 \
+  -DCPU_MIMXRT1062DVL6B -DBOARD_FLASH_SIZE=0x800000U -nostdlib \
+  -I"$RT_DEVICE" -I"$RT_DEVICE/drivers" -I"$RT_SERIES/periph" \
+  -I"${SDK_COMMON:?}" -I"${CMSIS_CORE_INCLUDE:?}" \
+  -T "$RT_DEVICE/gcc/MIMXRT1062xxxxx_flexspi_nor.ld" \
+  -Wl,-Map=rt1062-register.map -o rt1062-register.elf \
+  "$RT_DEVICE/gcc/startup_MIMXRT1062.S" "${RT_XIP:?}/fsl_flexspi_nor_boot.c" \
+  "${EVKB_XIP:?}/evkbmimxrt1060_flexspi_nor_config.c" main.c
+```
+
+[Запис і діагностика](#запис-і-діагностика-c-bare-metal).
+
+#### Запис і діагностика C bare metal
+
+Після успішної збірки задай `FIRMWARE_ELF` як шлях до свіжого ELF вибраної плати. Під’єднай програматор і виконай `LinkServer probes`. Зі стовпця `Serial` візьми `PROBE_SN`. Виконай `LinkServer devices --filter :frdm-mcxn947` для FRDM-MCXN947 або `LinkServer devices --filter :evkb` для MIMXRT1060-EVKB. З точного рядка для своєї плати склади `DEVICE` у форматі `Device:Board`. Через `LinkServer device "$DEVICE" info` звір діапазон пам’яті образу та прив’язаний до нього Flash driver. Якщо програматора немає в списку, спочатку перевір USB-підключення. [Пошук програматора й цілі в LinkServer](https://mcuxpresso.nxp.com/linkserver/26.09/Readme.html#commands), [LinkServer Flash drivers](https://mcuxpresso.nxp.com/linkserver/26.09/FlashDrivers.html)
+
+```sh
+LinkServer flash --probe "${PROBE_SN:?Вкажи серійний номер програматора}" \
+  "${DEVICE:?Вкажи пристрій і плату з LinkServer}" load "${FIRMWARE_ELF:?Вкажи ELF поточної збірки}" &&
+LinkServer flash --probe "$PROBE_SN" "$DEVICE" verify "$FIRMWARE_ELF"
+```
+
+Після успішної звірки вимкни й увімкни плату. У VS Code з розширенням MCUXpresso імпортуй той самий ELF через **Import MCUXpresso for VS Code Project → Executable**. Обери встановлений Arm GNU Toolchain, LinkServer та ту саму ціль. У контекстному меню проєкту запусти **Attach**. Ця дія під’єднує налагоджувач без завантаження образу й reset. Призупини виконання, додай `startup_marker` до **Watch** і звір значення `0x4e585031` (`1314410545`). Якщо значення інше, спочатку звір плату, джерело завантаження та ELF. [Імпорт ELF](https://docs.mcuxpresso.nxp.com/mcux-vscode/26.09/Project-Management.html#import-a-project-based-on-an-existing-executable-file), [Режим Attach](https://docs.mcuxpresso.nxp.com/mcux-vscode/26.09/Debug-Common-Operations.html#attach-to-target)
 
 ## Перевірка й фіксація рішення
 

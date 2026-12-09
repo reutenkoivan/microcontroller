@@ -1,23 +1,24 @@
 # Налаштування командної розробки прошивок
 
-Почни зі [спільного процесу](firmware-development.md), потім вибери гайд для своєї плати. Кожен маршрут задає тестову плату й першу перевірку. Для власного виробу зафіксуй цільовий чип, ревізію плати, версії інструментів і характеристики, які має підтвердити стенд.
+Почни зі [спільного процесу](firmware-development.md) й вибери процедуру для своєї плати та стека. У колонці Rust окремо позначено покрокову процедуру й огляд підтримки. Позначка «Гайда у вікі немає» стосується наявності покрокової процедури.
 
-Кожен гайд містить два маршрути. Перший використовує SDK, бібліотеки або фреймворк виробника. Другий показує bare-metal налаштування без фреймворку, включно з обов’язковими для чипа компонентами запуску й обмеженнями щодо радіо, завантаження або підтримки інструментів.
+| Плата | SDK або фреймворк | C bare metal | Rust |
+| --- | --- | --- | --- |
+| ESP32-C3-DevKitM-1 | [C · ESP-IDF](esp32.md#c-на-esp32-c3-через-esp-idf) | [Гайд](esp32.md#c-bare-metal-на-esp32-c3) | [Пілот ESP32-C3](../wiki/development/rust/3.6-build-flash-debug.md#rust-на-esp32-c3-devkitm-1) |
+| Waveshare ESP32-S3-Zero | [C · ESP-IDF](esp32.md#c-на-esp32-s3-через-esp-idf) | [Гайд](esp32.md#c-bare-metal-на-esp32-s3) | Гайда у вікі немає · [Огляд підтримки](../wiki/development/rust/3.5-platform-support.md#351-коли-обирати-кожну-платформу) |
+| NUCLEO-G474RE | [C · STM32CubeG4](stm32.md#сетап-через-stm32cubeg4) | [Гайд](stm32.md#сетап-без-фреймворку) | Гайда у вікі немає · [Огляд підтримки](../wiki/development/rust/3.5-platform-support.md#351-коли-обирати-кожну-платформу) |
+| Pico (RP2040) | [C · Pico SDK](raspberry-pi-rp2040-rp2350.md#сетап-через-pico-cc-sdk) | [Гайд](raspberry-pi-rp2040-rp2350.md#c-bare-metal-на-pico) | Гайда у вікі немає · [Огляд підтримки](../wiki/development/rust/3.5-platform-support.md#351-коли-обирати-кожну-платформу) |
+| Pico 2 (RP2350) | [C · Pico SDK](raspberry-pi-rp2040-rp2350.md#сетап-через-pico-cc-sdk) | [Гайд для Arm](raspberry-pi-rp2040-rp2350.md#c-bare-metal-на-pico-2-arm) | Гайда у вікі немає · [Огляд підтримки](../wiki/development/rust/3.5-platform-support.md#351-коли-обирати-кожну-платформу) |
+| nRF52840 DK | [C · nRF Connect SDK і Zephyr](nordic-nrf.md#сетап-через-nrf-connect-sdk-і-zephyr) | [Гайд](nordic-nrf.md#сетап-без-фреймворку) | Гайда у вікі немає · [Огляд підтримки](../wiki/development/rust/3.5-platform-support.md#351-коли-обирати-кожну-платформу) |
+| Arduino Uno R3 (ATmega328P) | [Arduino C++](avr-atmega.md#сетап-через-arduino-avr-core) | [Гайд](avr-atmega.md#сетап-без-фреймворку) | Гайда у вікі немає |
+| MPLAB Xpress DM164140 | [C · MCC і XC8](pic-dspic.md#сетап-через-mplab-code-configurator) | [Гайд](pic-dspic.md#сетап-без-фреймворку) | Гайда у вікі немає |
+| Explorer 16/32 з MA330042 | [C · MCC і XC-DSC](pic-dspic.md#сетап-через-mplab-code-configurator) | [Гайд](pic-dspic.md#сетап-без-фреймворку) | Гайда у вікі немає |
+| FRDM-MCXN947 | [C · MCUXpresso SDK](nxp-mcx-imx-rt.md#сетап-через-mcuxpresso-sdk) | [Гайд](nxp-mcx-imx-rt.md#c-bare-metal-на-frdm-mcxn947) | Гайда у вікі немає |
+| MIMXRT1060-EVKB | [C · MCUXpresso SDK](nxp-mcx-imx-rt.md#сетап-через-mcuxpresso-sdk) | [Гайд](nxp-mcx-imx-rt.md#c-bare-metal-на-mimxrt1060-evkb) | Гайда у вікі немає |
+| MSP-EXP430FR2433 | [C · MSP430 DriverLib](ti-msp430-simplelink.md#сетап-через-sdk-і-code-composer-studio) | [Гайд](ti-msp430-simplelink.md#сетап-без-фреймворку) | Гайда у вікі немає |
+| LAUNCHXL-CC26X2R1 | [C · SimpleLink SDK](ti-msp430-simplelink.md#сетап-через-sdk-і-code-composer-studio) | [Гайд](ti-msp430-simplelink.md#сетап-без-фреймворку) | Гайда у вікі немає |
+| CH32V003F4 EVT | [Arduino C++](wch-ch32.md#arduino-c-на-ch32v003-і-ch32v203) | [Гайд](wch-ch32.md#сетап-без-фреймворку) | Гайда у вікі немає |
+| CH32V203C8 EVT | [Arduino C++](wch-ch32.md#arduino-c-на-ch32v003-і-ch32v203) | [Гайд](wch-ch32.md#сетап-без-фреймворку) | Гайда у вікі немає |
+| CH32F203C8T6 EVT | [C · EVT](wch-ch32.md#c-через-evt-на-ch32f203) | [Гайд](wch-ch32.md#сетап-без-фреймворку) | Гайда у вікі немає |
 
-Для ESP32-C3-DevKitM-1 є окремі процедури. [C через ESP-IDF](esp32.md#c-на-esp32-c3-через-esp-idf), [Rust через esp-generate](../wiki/development/rust/3.6-build-flash-debug.md#rust-на-esp32-c3-devkitm-1)
-
-| Платформа | Тестова ціль | Базовий стек |
-| --- | --- | --- |
-| [ESP32](esp32.md) | ESP32-C3-DevKitM-1 і Waveshare ESP32-S3-Zero | ESP-IDF |
-| [STM32](stm32.md) | NUCLEO-G474RE | STM32CubeMX, STM32CubeG4, Arm GNU Toolchain |
-| [Raspberry Pi RP2040 та RP2350](raspberry-pi-rp2040-rp2350.md) | Pico і Pico 2 | Pico C/C++ SDK, CMake |
-| [Nordic nRF](nordic-nrf.md) | nRF52840 DK | nRF Connect SDK, Zephyr, `west` |
-| [AVR / ATmega](avr-atmega.md) | Arduino Uno R3 з ATmega328P | Arduino CLI, Arduino AVR Core |
-| [PIC / dsPIC](pic-dspic.md) | MPLAB Xpress DM164140 і Explorer 16/32 з MA330042 | MPLAB X, MCC, XC8 / XC-DSC |
-| [NXP MCX / i.MX RT](nxp-mcx-imx-rt.md) | FRDM-MCXN947 і MIMXRT1060-EVKB | MCUXpresso SDK, Arm GNU Toolchain, LinkServer |
-| [TI MSP430 / SimpleLink](ti-msp430-simplelink.md) | MSP-EXP430FR2433 і LAUNCHXL-CC26X2R1 | Code Composer Studio, SDK відповідної родини |
-| [WCH CH32](wch-ch32.md) | CH32V003F4 EVT, CH32V203C8 EVT і CH32F203C8T6 EVT | WCH Arduino Core / EVT, WCH GCC / Arm GNU Toolchain, WCH-LinkE |
-
-Якщо платформа ще не визначена, порівняй [апаратні вимоги](../wiki/1-hardware-platforms.md#11-порівняння-платформ) і [моделі виконання](../wiki/2-rtos.md#21-вибір-між-основним-циклом-embassy-та-rtos). Окремий маршрут для Rust описано в [огляді підтримуваних платформ](../wiki/development/rust/3.5-platform-support.md).
-
-Гайди проходять від вимог до перевірки рішення за структурою розділу 3.1. Під час підготовки використано робочу версію Engineering Compass із `tan-i18n` станом на 24 листопада 2026 року. [Розділ 3.1](../wiki/development/rust/3.1-development-environment.md)
+Для власного виробу зафіксуй точний чип, ревізію плати, версії інструментів і характеристики, які має підтвердити стенд. Якщо платформа ще не визначена, порівняй ресурси плати й моделі виконання. [Апаратні платформи](../wiki/1-hardware-platforms.md#11-порівняння-платформ), [Моделі виконання](../wiki/2-rtos.md#21-вибір-моделі-виконання)

@@ -22,6 +22,8 @@
 
 ### Сетап через nRF Connect SDK і Zephyr
 
+**C із nRF Connect SDK та Zephyr.**
+
 1. Для Ubuntu 24.04 x86-64 встанови nRF Util, потім `nrfutil install sdk-manager` і `nrfutil sdk-manager install v3.2.0`. Використовуй SDK `v3.2.0` та парний toolchain `v3.2.0`. Відкрий його shell через `nrfutil sdk-manager toolchain launch --ncs-version v3.2.0 --shell`. Для запису використовуй `nrfutil device` з цього комплекту і SEGGER J-Link 8.76. [Release Notes 3.2.0](https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/releases/release-notes-3.2.0.html), [Встановлення SDK та toolchain](https://docs.nordicsemi.com/r/bundle/nrfutil/page/nrfutil-sdk-manager/nrfutil-sdk-manager-install.html/basic-usage?contentId=6kjZSBGwAuqG_HqnSzfLXg), [Запуск toolchain](https://docs.nordicsemi.com/r/bundle/nrfutil/page/nrfutil-sdk-manager/nrfutil-sdk-manager-toolchain-launch.html/syntax)
 2. З кореня workspace задай `$APP_DIR` як шлях до `zephyr/samples/hello_world` своєї версії SDK. Візьми `PROBE_SN` з `nrfutil device list`, збери, запиши на DK і перевір повідомлення у віртуальному UART-порті. Для покрокового запуску використовуй `west debug -d build/nrf52840`. [nRF52840 DK в Zephyr](https://docs.zephyrproject.org/latest/boards/nordic/nrf52840dk/doc/index.html#programming-and-debugging)
 
@@ -33,6 +35,8 @@
 3. Для застосунку зафіксуй `west.yml` з ревізіями, `prj.conf`, devicetree overlays і sysbuild-конфігурацію за її наявності. Якщо збірка включає MCUboot або кілька образів, зберігай об’єднаний HEX, якщо його створює вибрана конфігурація, і ELF потрібних доменів. Підбери режим стирання, що зберігає потрібні розділи. [Збірка nRF Connect SDK](https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/app_dev/config_and_build/building.html), [Артефакти збірки](https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/app_dev/config_and_build/output_build_files.html), [Програмування](https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/app_dev/programming.html)
 
 ### Сетап без фреймворку
+
+**C bare metal для nRF52840 DK.**
 
 1. Встанови Arm GNU Toolchain 13.3.Rel1 і візьми `mdk` із `nrfx` `v3.14.0` та CMSIS Core `5.9.0`. Для запису можна використати `nrfutil device` з комплекту вище або окремо встановити `nrfutil install device=2.15.2` для J-Link 8.76. Задай `NRFX_MDK` як шлях до `mdk`, а `CMSIS_CORE_INCLUDE` — до `CMSIS/Core/Include` у CMSIS_5. [Nordic nrfx v3.14.0](https://github.com/nordicsemi/nrfx/tree/v3.14.0), [CMSIS Core 5.9.0](https://github.com/ARM-software/CMSIS_5/tree/5.9.0/CMSIS/Core), [Сумісність nRF Util і J-Link](https://docs.nordicsemi.com/r/bundle/nrfutil/page/guides/installing.html/prerequisites)
 2. У `main.c` підключи `nrf.h`. У `int main(void)` виконай `NRF_P0->OUTCLR = 1u << 13;`, `NRF_P0->DIRSET = 1u << 13;` і залиш нескінченний цикл. LED1 на DK має засвітитися після reset. У збірці startup Nordic викликає `SystemInit` і `main`, а `nrf52840_xxaa.ld` задає базу Flash `0x00000000`. [Виводи DK](https://github.com/nrfconnect/sdk-zephyr/blob/ncs-v3.2.0/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts), [Startup](https://github.com/nordicsemi/nrfx/blob/v3.14.0/mdk/gcc_startup_nrf52840.S), [Linker script Nordic](https://github.com/nordicsemi/nrfx/blob/v3.14.0/mdk/nrf52840_xxaa.ld)

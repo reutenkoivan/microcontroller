@@ -22,6 +22,8 @@ Uno R3 із заводським завантажувачем дає змогу 
 
 ### Сетап через Arduino AVR Core
 
+**Arduino C++ для Uno R3.**
+
 1. Для Ubuntu 24.04 x86-64 встанови Arduino CLI `1.3.1` і Arduino AVR Core `1.8.6`. Core встановлює AVR-GCC `7.3.0-atmel3.6.1-arduino7` з індексу Arduino. `$PORT` — порт підключеної Uno R3, `Blink` — каталог із `Blink.ino`. Для проєкту зафіксуй core і бібліотеки в `sketch.yaml` та збирай локально й у CI з цим профілем. [Arduino CLI 1.3.1](https://github.com/arduino/arduino-cli/releases/tag/v1.3.1), [Індекс Arduino](https://downloads.arduino.cc/packages/package_index.json), [Профіль `sketch.yaml`](https://docs.arduino.cc/arduino-cli/sketch-project-file/), [Blink](https://docs.arduino.cc/built-in-examples/basics/Blink/)
 2. Збери приклад і запиши вже зібраний HEX з перевіркою. LED на платі має блимати після перезапуску. Для діагностики в `arduino-cli monitor` задай baud rate, який встановлено в застосунку. [Команда `compile`](https://docs.arduino.cc/arduino-cli/commands-reference/arduino-cli_compile), [Команда `upload`](https://docs.arduino.cc/arduino-cli/commands-reference/arduino-cli_upload)
 
@@ -34,6 +36,8 @@ Uno R3 із заводським завантажувачем дає змогу 
 
 ### Сетап без фреймворку
 
+**C bare metal для Uno R3.**
+
 1. Встанови AVR-GCC, avr-libc, AVR Binutils та AVRDUDE. AVR-GCC вибирає стартовий код для MCU за `-mmcu=atmega328p`. Для Uno R3 задай частоту 16 МГц. У `main.c` підключи `<avr/io.h>`, задай PB5 як вихід через `DDRB` і встанови потрібний рівень через `PORTB`. Для першого тесту після цього достатньо нескінченного циклу і перевірки LED `L`. [AVR Core і параметри Uno](https://github.com/arduino/ArduinoCore-avr/blob/master/boards.txt), [Схема Uno R3](https://docs.arduino.cc/hardware/uno-rev3/), [AVR-GCC Options](https://gcc.gnu.org/onlinedocs/gcc/AVR-Options.html)
 2. Збери ELF і Intel HEX, потім запиши HEX через наявний завантажувач Uno R3 на виділеній платі. Команда записує Flash через протокол Arduino. Для окремого чипа з ISP використовуй конфігурацію свого програматора. [Приклад AVRDUDE для Arduino](https://github.com/avrdudes/avrdude)
 
@@ -44,7 +48,7 @@ Uno R3 із заводським завантажувачем дає змогу 
    avrdude -c arduino -P "${PORT:?Вкажи порт Uno R3}" -b 115200 -p m328p -D -U flash:w:build/firmware.hex:i
    ```
 
-3. Для покрокового налагодження застосуй MPLAB X і debugWIRE на платі з відповідною схемою RESET та сумісним адаптером. Якщо IDE керує перемиканням debugWIRE, заверши сеанс через її штатну команду вимкнення debugWIRE, щоб відновити ISP. Через USB-завантажувач Uno використовуй UART або GPIO для спостереження роботи. [Microchip debugWIRE](https://developerhelp.microchip.com/xwiki/bin/view/software-tools/ides/x/debugging/avr-debugwire/)
+3. Якщо AVRDUDE повернув помилку, спочатку звір USB-порт Uno, доступ до нього, завантажувач і шлях до свіжого HEX. Після успішного запису перевір стан PB5 та LED `L`. Для покрокового налагодження застосуй MPLAB X і debugWIRE на платі з відповідною схемою RESET та сумісним адаптером. Якщо IDE керує перемиканням debugWIRE, заверши сеанс через її штатну команду вимкнення debugWIRE, щоб відновити ISP. Через USB-завантажувач Uno використовуй UART або GPIO для спостереження роботи. [Microchip debugWIRE](https://developerhelp.microchip.com/xwiki/bin/view/software-tools/ides/x/debugging/avr-debugwire/)
 
 ## Перевірка й фіксація рішення
 
