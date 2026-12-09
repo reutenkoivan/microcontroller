@@ -28,7 +28,7 @@
 
 **C із MCUXpresso SDK.**
 
-1. Для Ubuntu 22.04 x86-64 встанови Git, `python3-venv`, `ca-certificates`, curl, unzip, Arm GNU Toolchain `14.2.Rel1` (`arm-none-eabi`) та LinkServer `26.09`. Додай `LinkServer` до `PATH` та задай `ARMGCC_DIR` як абсолютний шлях до каталогу Arm GNU Toolchain. Нижче встановлюються CMake `3.31.6`, Ninja `1.12.1`, west `1.5.0` і Python-залежності з checkout MCUXpresso SDK `25.12.00`. [Встановлення інструментів SDK](https://mcuxpresso.nxp.com/mcuxsdk/25.12.00/html/gsd/installation.html), [CMake 3.31.6](https://pypi.org/project/cmake/3.31.6/), [Ninja 1.12.1](https://github.com/ninja-build/ninja/releases/tag/v1.12.1), [LinkServer 26.09](https://mcuxpresso.nxp.com/linkserver/26.09/)
+1. Для Ubuntu 22.04 x86-64 встанови Git, `python3-venv`, `ca-certificates`, curl, unzip, Arm GNU Toolchain `14.2.Rel1` (`arm-none-eabi`) та LinkServer `26.09`. Додай каталог із `LinkServer` до `PATH` і виконай `export ARMGCC_DIR="/абсолютний/шлях/до/arm-gnu-toolchain"`, підставивши каталог установленого компілятора, у якому є `bin`. Нижче встановлюються CMake `3.31.6`, Ninja `1.12.1`, west `1.5.0` і Python-залежності з checkout MCUXpresso SDK `25.12.00`. [Встановлення інструментів SDK](https://mcuxpresso.nxp.com/mcuxsdk/25.12.00/html/gsd/installation.html), [CMake 3.31.6](https://pypi.org/project/cmake/3.31.6/), [Ninja 1.12.1](https://github.com/ninja-build/ninja/releases/tag/v1.12.1), [LinkServer 26.09](https://mcuxpresso.nxp.com/linkserver/26.09/)
 
    ```bash
    python3 -m venv .mcux-tools &&
@@ -48,7 +48,7 @@
    python -m pip check
    ```
 
-   Команди лишають активним `.mcux-tools`. Для збірки в новому сеансі Bash спочатку активуй це середовище й віднови `ARMGCC_DIR`. [Маніфест v25.12.00](https://github.com/nxp-mcuxpresso/mcuxsdk-manifests/blob/v25.12.00/west.yml), [Python-залежності MCUXpresso SDK](https://github.com/nxp-mcuxpresso/mcuxsdk-core/blob/4e24c99227fc2b6995ada9ea2ebcbfd4857b9f6c/scripts/requirements-base.txt)
+   Команди лишають активним `.mcux-tools`. Для збірки в новому сеансі Bash активуй це середовище, повтори `export ARMGCC_DIR` із тим самим шляхом і перевір, що `LinkServer` є в `PATH`. [Маніфест v25.12.00](https://github.com/nxp-mcuxpresso/mcuxsdk-manifests/blob/v25.12.00/west.yml), [Python-залежності MCUXpresso SDK](https://github.com/nxp-mcuxpresso/mcuxsdk-core/blob/4e24c99227fc2b6995ada9ea2ebcbfd4857b9f6c/scripts/requirements-base.txt)
 2. Із `mcux-workspace/mcuxsdk` виконай `west list_project -p examples/demo_apps/hello_world`, потім вибери один із двох блоків нижче. На EVKB [підготуй плату до завантаження з QSPI](#підключення-mimxrt1060-evkb). Конфігурація `flexspi_nor_sdram_debug` використовує виконання із зовнішньої Flash і SDRAM. `-p always` перебудовує типовий каталог збірки, тому в CI використовуй незалежні робочі каталоги для двох плат. [MCUXpresso CLI 25.12.00](https://mcuxpresso.nxp.com/mcuxsdk/25.12.00/html/gsd/cli.html), [Конфігурації `hello_world` з SDK 25.12.00](https://github.com/nxp-mcuxpresso/mcuxsdk-examples/blob/8bbe2c59cf419ea0222fd5309756a07483267c80/demo_apps/hello_world/example.yml)
 
    ```sh
@@ -69,7 +69,7 @@
 
 **C bare metal для FRDM-MCXN947 та MIMXRT1060-EVKB.**
 
-1. Використовуй Arm GNU Toolchain 14.2.Rel1 і пристроєві файли з workspace SDK 25.12.00. У своєму каталозі створи `main.c` з тестом запуску нижче. Обидва мінімальні образи використовують внутрішню RAM та тактування після Boot ROM і reset. Вони пропускають `SystemInit`, а startup очищає `.bss` і передає керування `main`. Для продукту перевір вимоги до `SystemInit` і захисту окремо.
+1. Використовуй Arm GNU Toolchain 14.2.Rel1 і пристроєві файли з workspace SDK 25.12.00. Додай каталог `bin` цього компілятора до `PATH` і звір версію через `arm-none-eabi-gcc --version`. У своєму каталозі створи `main.c` з тестом запуску нижче. Обидва мінімальні образи використовують внутрішню RAM та тактування після Boot ROM і reset. Вони пропускають `SystemInit`, а startup очищає `.bss` і передає керування `main`. Для продукту перевір вимоги до `SystemInit` і захисту окремо.
 
    ```c
    volatile unsigned int startup_marker;
