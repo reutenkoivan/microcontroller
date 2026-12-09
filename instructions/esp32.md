@@ -42,15 +42,19 @@ PILOT="$PWD/instructions/examples/esp32-c3/esp-idf"
 WORK=$(mktemp -d)
 printf 'Робочий каталог: %s\n' "$WORK"
 export IDF_PYTHON_ENV_PATH="$WORK/idf-python"
+export IDF_PYTHON_CHECK_CONSTRAINTS=no
 git clone --depth 1 --branch v5.4.2 --recurse-submodules --shallow-submodules \
   https://github.com/espressif/esp-idf.git "$WORK/esp-idf" &&
 cd "$WORK/esp-idf" &&
 PIP_CONSTRAINT="$PILOT/host-requirements.txt" ./install.sh esp32c3 &&
 source export.sh &&
-diff -u "$PILOT/host-requirements.txt" <(python -m pip freeze --all)
+diff -u "$PILOT/host-requirements.txt" <(python -m pip freeze --all) &&
+python -m pip check
 ```
 
-Окремий каталог `IDF_PYTHON_ENV_PATH` ізолює пакети цього прикладу від наявних середовищ ESP-IDF. Продовж після успішної звірки [пакетів Python](examples/esp32-c3/esp-idf/host-requirements.txt), серед яких Component Manager та esptool. Скопіюй готовий приклад і зафіксовані входи. Команда перевіряє [конфігурацію](examples/esp32-c3/esp-idf/sdkconfig.defaults) і [lock-файл](examples/esp32-c3/esp-idf/dependencies.lock) до конфігурації й після збірки. Для успішної збірки вона записує контрольні суми ELF, аргументів запису й усіх образів із `flash_args` до `build-c3/verified.sha256`. [Вибір середовища Python в ESP-IDF](https://github.com/espressif/esp-idf/blob/v5.4.2/tools/idf_tools.py#L1692-L1706), [Команда збірки](examples/esp32-c3/esp-idf/build.sh), [Коли Component Manager повторно розв’язує залежності](https://docs.espressif.com/projects/idf-component-manager/en/latest/use/explanation_version_solver.html#when-will-the-version-solver-run)
+`IDF_PYTHON_ENV_PATH` задає окреме середовище Python для цього прикладу. `IDF_PYTHON_CHECK_CONSTRAINTS=no` дає змогу використати зафіксований [список пакетів пілота](examples/esp32-c3/esp-idf/host-requirements.txt), зокрема Component Manager та esptool. Продовж після звірки всіх установлених версій і перевірки залежностей через `pip check`. [Вибір середовища Python в ESP-IDF](https://github.com/espressif/esp-idf/blob/v5.4.2/tools/idf_tools.py#L1692-L1706), [Налаштування обмежень пакетів ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.4.2/esp32c3/api-guides/tools/idf-tools.html#idf-tools-py)
+
+Скопіюй готовий приклад і зафіксовані входи. Команда перевіряє [конфігурацію](examples/esp32-c3/esp-idf/sdkconfig.defaults) і [lock-файл](examples/esp32-c3/esp-idf/dependencies.lock) до конфігурації й після збірки. Для успішної збірки вона записує контрольні суми ELF, аргументів запису й усіх образів із `flash_args` до `build-c3/verified.sha256`. [Команда збірки](examples/esp32-c3/esp-idf/build.sh), [Коли Component Manager повторно розв’язує залежності](https://docs.espressif.com/projects/idf-component-manager/en/latest/use/explanation_version_solver.html#when-will-the-version-solver-run)
 
 ```bash
 cp -R "$WORK/esp-idf/examples/get-started/blink" "$WORK/blink" &&
@@ -59,7 +63,7 @@ cp "$PILOT/sdkconfig.defaults" "$PILOT/dependencies.lock" . &&
 bash "$PILOT/build.sh"
 ```
 
-Для запису звір [порт звичайного користувача](#послідовний-порт-esp32-c3). Якщо після збірки довелося ввійти в систему заново, у Bash задай `WORK` збереженим шляхом і встанови `PILOT` як абсолютний шлях до `instructions/examples/esp32-c3/esp-idf` у цьому репозиторії. Виконай `export IDF_PYTHON_ENV_PATH="$WORK/idf-python"`, `source "$WORK/esp-idf/export.sh"` та `cd "$WORK/blink"`. Запис використовує лише перевірені файли й аргументи тієї самої збірки. [Аргументи запису ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.4.2/esp32c3/api-guides/build-system.html#flash-arguments)
+Для запису звір [порт звичайного користувача](#послідовний-порт-esp32-c3). Якщо після збірки довелося ввійти в систему заново, у Bash задай `WORK` збереженим шляхом і встанови `PILOT` як абсолютний шлях до `instructions/examples/esp32-c3/esp-idf` у цьому репозиторії. Віднови `IDF_PYTHON_ENV_PATH` і `IDF_PYTHON_CHECK_CONSTRAINTS` згідно з блоком підготовки, виконай `source "$WORK/esp-idf/export.sh"` та `cd "$WORK/blink"`. Запис використовує лише перевірені файли й аргументи тієї самої збірки. [Аргументи запису ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.4.2/esp32c3/api-guides/build-system.html#flash-arguments)
 
 ```bash
 bash "$PILOT/build.sh" --verify &&
