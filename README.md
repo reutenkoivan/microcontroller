@@ -65,6 +65,7 @@
     - [3.8.2. Коли виділяти модуль або крейт](wiki/development/rust/3.8-firmware-repository-structure.md#382-коли-виділяти-модуль-або-крейт)
     - [3.8.3. Репозиторій із кількома пакетами](wiki/development/rust/3.8-firmware-repository-structure.md#383-репозиторій-із-кількома-пакетами)
     - [3.8.4. Очікувані зміни та перевірки](wiki/development/rust/3.8-firmware-repository-structure.md#384-очікувані-зміни-та-перевірки)
+    - [3.8.5. Структура прошивки на Rust і C](wiki/development/rust/3.8-firmware-repository-structure.md#385-структура-прошивки-на-rust-і-c)
 
 ## Інструкції з налаштування розробки прошивок
 
