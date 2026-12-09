@@ -58,7 +58,7 @@ cd mcuxsdk
    python -m pip check
    ```
 
-2. Із `mcux-workspace/mcuxsdk` виконай `west list_project -p examples/demo_apps/hello_world`, потім вибери один із двох блоків нижче. На EVKB [підготуй плату до завантаження з QSPI](#підключення-mimxrt1060-evkb). Конфігурація `flexspi_nor_sdram_debug` використовує виконання із зовнішньої Flash і SDRAM. `-p always` перебудовує типовий каталог збірки, тому в CI використовуй незалежні робочі каталоги для двох плат. [MCUXpresso CLI 25.12.00](https://mcuxpresso.nxp.com/mcuxsdk/25.12.00/html/gsd/cli.html), [Конфігурації `hello_world` з SDK 25.12.00](https://github.com/nxp-mcuxpresso/mcuxsdk-examples/blob/8bbe2c59cf419ea0222fd5309756a07483267c80/demo_apps/hello_world/example.yml)
+2. Із `mcux-workspace/mcuxsdk` виконай `west list_project -p examples/demo_apps/hello_world`, потім вибери один із двох блоків нижче. На EVKB [підготуй плату до завантаження з QSPI](#підключення-mimxrt1060-evkb). У конфігурації `flexspi_nor_sdram_debug` секція `.text` міститься у FlexSPI NOR, а `.data` під час виконання — у SDRAM. `-p always` перебудовує типовий каталог збірки, тому в CI використовуй незалежні робочі каталоги для двох плат. [MCUXpresso CLI 25.12.00](https://mcuxpresso.nxp.com/mcuxsdk/25.12.00/html/gsd/cli.html), [Конфігурації `hello_world` з SDK 25.12.00](https://github.com/nxp-mcuxpresso/mcuxsdk-examples/blob/8bbe2c59cf419ea0222fd5309756a07483267c80/demo_apps/hello_world/example.yml), [Linker script FlexSPI NOR і SDRAM](https://github.com/nxp-mcuxpresso/mcux-devices-rt/blob/29b3e73812f8f2a194e7d4a7a370f645a0cd5484/RT1060/MIMXRT1062/gcc/MIMXRT1062xxxxx_flexspi_nor_sdram.ld)
 
    ```sh
    # Лише для FRDM-MCXN947
