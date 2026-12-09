@@ -88,7 +88,6 @@
   - [3.8.2. Коли виділяти модуль або крейт](wiki/development/rust/3.8-firmware-repository-structure.md#382-коли-виділяти-модуль-або-крейт)
   - [3.8.3. Репозиторій із кількома пакетами](wiki/development/rust/3.8-firmware-repository-structure.md#383-репозиторій-із-кількома-пакетами)
   - [3.8.4. Очікувані зміни та перевірки](wiki/development/rust/3.8-firmware-repository-structure.md#384-очікувані-зміни-та-перевірки)
-  - [3.8.5. Структура прошивки на Rust і C](wiki/development/rust/3.8-firmware-repository-structure.md#385-структура-прошивки-на-rust-і-c)
 
 </details>
 
@@ -137,9 +136,13 @@
   - [4.8.2. Коли виділяти модуль або бібліотеку](wiki/development/c/4.8-firmware-repository-structure.md#482-коли-виділяти-модуль-або-бібліотеку)
   - [4.8.3. Репозиторій із кількома цілями](wiki/development/c/4.8-firmware-repository-structure.md#483-репозиторій-із-кількома-цілями)
   - [4.8.4. Очікувані зміни та перевірки](wiki/development/c/4.8-firmware-repository-structure.md#484-очікувані-зміни-та-перевірки)
-  - [4.8.5. Підключення Rust-модуля до C-прошивки](wiki/development/c/4.8-firmware-repository-structure.md#485-підключення-rust-модуля-до-c-прошивки)
 
 </details>
+
+## Вибір стека й інтеграція
+
+- [Вибір стека прошивки](wiki/development/choosing-firmware-stack.md)
+- [Інтеграція Rust і C через FFI](wiki/development/rust-c-ffi.md)
 
 ## Структура репозиторію
 
