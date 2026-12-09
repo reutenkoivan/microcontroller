@@ -6,16 +6,6 @@ When you add, edit, move, or delete wiki material, follow the README contents sy
 
 ## Agent skills
 
-### Engineering Compass
-
-Engineering Compass release: 0.3.0
-
-Before planning or working in this repository, resolve `$engineering-compass` and read `plugin.json` in the active global package. If the versions match, apply `principles.md` and `context-map.md` from that package to the task and its consequences.
-
-If the repository version is older, report both versions and ask the maintainer to invoke `$engineering-compass-update` here before continuing. If the repository version is newer, report both versions and use the installed `$engineering-compass-setup` procedure to audit local policy and verify the integration before recording the installed version.
-
-An explicit `$engineering-compass-update` can run before the versions match. If it expects Git revision fields, first refresh the clean global Git checkout on `release` with `git pull --ff-only`, then read Update from the refreshed package. Preserve this version-based entry format when applying Setup or Update.
-
 ### Issue tracker
 
 Discuss proposed documentation changes in the conversation. See `docs/agents/issue-tracker.md`.

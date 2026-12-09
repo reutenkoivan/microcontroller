@@ -18,4 +18,4 @@
 
 Якщо платформа ще не визначена, порівняй [апаратні вимоги](../wiki/1-hardware-platforms.md#11-порівняння-платформ) і [моделі виконання](../wiki/2-rtos.md#21-вибір-між-основним-циклом-embassy-та-rtos). Окремий маршрут для Rust описано в [огляді підтримуваних платформ](../wiki/development/rust/3.5-platform-support.md).
 
-Гайди проходять від вимог до перевірки рішення за структурою розділу 3.1. Під час підготовки використано робочу версію Engineering Compass із `tan-i18n` станом на 24 листопада 2026 року. Чинну версію Engineering Compass для репозиторію задає `AGENTS.md`. [Розділ 3.1](../wiki/development/rust/3.1-development-environment.md), [Чинний запис Engineering Compass](../AGENTS.md#engineering-compass)
+Гайди проходять від вимог до перевірки рішення за структурою розділу 3.1. Під час підготовки використано робочу версію Engineering Compass із `tan-i18n` станом на 24 листопада 2026 року. [Розділ 3.1](../wiki/development/rust/3.1-development-environment.md)
